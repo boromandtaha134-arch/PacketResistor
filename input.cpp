@@ -1,6 +1,3 @@
-#include "APIv2.h"
-
-#include <iostream>
 #include "input.h"
 #include <atomic>
 #include <thread>
@@ -18,7 +15,7 @@ void dataGetter()
 	}
 	else
 	{
-		API::API::getInstance().notifyInput(key);
+	
 	}
 }
 

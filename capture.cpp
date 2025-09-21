@@ -4,7 +4,7 @@ std::mutex Capture::Capture::logMutex;
 
 void packetHandler(u_char* user, const struct pcap_pkthdr* header, const u_char* pktData) 
 {
-    API::API::getInstance().notifyPacketReceived(pktData);
+    API::getInstance().dataSender(CORE, pktData);
 }
 
 Capture::Capture::Capture()
@@ -20,7 +20,6 @@ Capture::Capture::Capture()
     std::vector<char*> devs;
     for (pcap_if_t* d = alldevs; d != nullptr; d = d->next) 
     {
-        API::API::getInstance().notifyBufferSet(d->name, d->description);
         devs.push_back(d->name);
     }
     
@@ -31,15 +30,22 @@ Capture::Capture::Capture()
         throw std::runtime_error("No network devices available");
     }
 
-    API::ResultManager resultManager;
-    auto captureRegistered = std::make_shared<CaptureApiInit>(resultManager);
-    API::API::getInstance().registerObserver(captureRegistered);
-
     char* pickedDevice = nullptr;
+    Request showDevs = {
+        true,
+        false,
+        std::make_shared<std::variant<std::string, std::vector<char*>>>(devs)
+    };
+    Request chosingRequest = {
+    true,
+    true,
+    std::make_shared<std::variant<std::string, std::vector<char*>>>(std::string("chose a device:"))
+    };
+    API::getInstance().pullRequest(showDevs);
+    API::getInstance().pullRequest(chosingRequest);
     while (!pickedDevice)
     {
-        const auto& updateResults = resultManager.getResults();
-        if (updateResults.empty())
+        if ()
         {
             continue;
         }
@@ -47,7 +53,6 @@ Capture::Capture::Capture()
         {
             if (value.type() == typeid(char) && name == CAPTURE)
             {
-                char c = std::any_cast<char>(value);
                 if (std::isdigit(c))
                 {
                     int index = c - '0';
@@ -59,8 +64,6 @@ Capture::Capture::Capture()
             }
         }
     }
-
-    resultManager.clearResults();
 
     if (!pickedDevice)
     {

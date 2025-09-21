@@ -1,7 +1,6 @@
 #pragma once
 
 #include "capture.h"
-#include "APIv2.h"
 #include <iostream>
 
 extern std::atomic<bool> programRunning;
