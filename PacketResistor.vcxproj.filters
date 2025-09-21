@@ -1,0 +1,60 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="core">
+      <UniqueIdentifier>{9aedb45d-18f7-4df5-808e-e4f94de6ce55}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="input">
+      <UniqueIdentifier>{8b397caa-31ad-42c4-92bf-90faaf52b811}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="API">
+      <UniqueIdentifier>{0c8b4123-7122-45b0-bb27-7ae98cfcc042}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="capture">
+      <UniqueIdentifier>{55187586-561c-4fe1-ae8c-06282152e80d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="parser">
+      <UniqueIdentifier>{c09a91d0-3070-4a26-9113-bcddcfbb5381}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="modifier">
+      <UniqueIdentifier>{58f0bc06-0cd9-4361-8751-c6915cea94e7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="display">
+      <UniqueIdentifier>{08fb2d07-4455-4ffd-9676-f6f4b19d44ac}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="proxy">
+      <UniqueIdentifier>{f526c7df-894a-44ec-bf33-08c6c52e9234}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="core.cpp">
+      <Filter>core</Filter>
+    </ClCompile>
+    <ClCompile Include="capture.h">
+      <Filter>capture</Filter>
+    </ClCompile>
+    <ClCompile Include="capture.cpp">
+      <Filter>capture</Filter>
+    </ClCompile>
+    <ClCompile Include="terminalDisplay.cpp">
+      <Filter>display</Filter>
+    </ClCompile>
+    <ClCompile Include="input.cpp">
+      <Filter>input</Filter>
+    </ClCompile>
+    <ClCompile Include="APIv2.cpp">
+      <Filter>API</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="terminalDisplay.h">
+      <Filter>display</Filter>
+    </ClInclude>
+    <ClInclude Include="input.h">
+      <Filter>input</Filter>
+    </ClInclude>
+    <ClInclude Include="APIv2.h">
+      <Filter>API</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>
