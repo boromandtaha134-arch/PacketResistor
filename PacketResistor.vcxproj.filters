@@ -19,9 +19,6 @@
     <Filter Include="modifier">
       <UniqueIdentifier>{58f0bc06-0cd9-4361-8751-c6915cea94e7}</UniqueIdentifier>
     </Filter>
-    <Filter Include="display">
-      <UniqueIdentifier>{08fb2d07-4455-4ffd-9676-f6f4b19d44ac}</UniqueIdentifier>
-    </Filter>
     <Filter Include="proxy">
       <UniqueIdentifier>{f526c7df-894a-44ec-bf33-08c6c52e9234}</UniqueIdentifier>
     </Filter>
@@ -36,25 +33,19 @@
     <ClCompile Include="capture.cpp">
       <Filter>capture</Filter>
     </ClCompile>
-    <ClCompile Include="terminalDisplay.cpp">
-      <Filter>display</Filter>
-    </ClCompile>
-    <ClCompile Include="input.cpp">
-      <Filter>input</Filter>
-    </ClCompile>
-    <ClCompile Include="APIv2.cpp">
+    <ClCompile Include="APIv3.cpp">
       <Filter>API</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="terminalDisplay.h">
-      <Filter>display</Filter>
-    </ClInclude>
     <ClInclude Include="input.h">
       <Filter>input</Filter>
     </ClInclude>
-    <ClInclude Include="APIv2.h">
+    <ClInclude Include="APIv3.h">
       <Filter>API</Filter>
+    </ClInclude>
+    <ClInclude Include="parser.h">
+      <Filter>parser</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

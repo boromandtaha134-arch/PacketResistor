@@ -1,18 +1,41 @@
 #pragma once
 
-#include "capture.h"
+#include "APIv3.h"
+#include <thread>
+#include <atomic>
+#include <string_view>
 #include <iostream>
 
-extern std::atomic<bool> programRunning;
+std::atomic<bool> inputRunning{ true };
 
-void dataGetter();
+void inputThreadFunc() 
+{
+    while (inputRunning) 
+    {
+        char key;
+        if (std::cin >> key) 
+        {
+            API::getInstance().pushInput(key);
+            if (key == 'q' || key == 'Q') 
+            {
+                inputRunning = false;
+            }
+        }
+    }
+}
 
-class Input
+class Input 
 {
 private:
-	std::thread input;
+    std::thread inputThread;
 public:
-	Input();
-
-	void inputStop();
+    Input() 
+    {
+        inputThread = std::thread(inputThreadFunc);
+    }
+    ~Input() 
+    {
+        inputRunning = false;
+        if (inputThread.joinable()) inputThread.join();
+    }
 };

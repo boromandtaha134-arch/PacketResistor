@@ -1,146 +1,82 @@
 #include "capture.h"
 
-std::mutex Capture::Capture::logMutex;
-
-void packetHandler(u_char* user, const struct pcap_pkthdr* header, const u_char* pktData) 
+void packetHandler(u_char* user, const struct pcap_pkthdr* header, const u_char* pktData)
 {
-    API::getInstance().dataSender(CORE, pktData);
+    std::vector<u_char> packet(pktData, pktData + header->len);
+    API::getInstance().pushPacket(packet);
 }
 
-Capture::Capture::Capture()
+Capture::Capture()
 {
-    pcap_if_t* alldevs;
-    char errbuf[PCAP_ERRBUF_SIZE];
-
-    if (pcap_findalldevs(&alldevs, errbuf) == -1) 
-    {
-        throw std::runtime_error("No valid network device found");
-    }
-
-    std::vector<char*> devs;
-    for (pcap_if_t* d = alldevs; d != nullptr; d = d->next) 
-    {
-        devs.push_back(d->name);
-    }
-    
-    if (devs.empty())
-    {
-        pcap_freealldevs(alldevs);
-        log("No devices found");
-        throw std::runtime_error("No network devices available");
-    }
-
-    char* pickedDevice = nullptr;
-    Request showDevs = {
-        true,
-        false,
-        std::make_shared<std::variant<std::string, std::vector<char*>>>(devs)
-    };
-    Request chosingRequest = {
-    true,
-    true,
-    std::make_shared<std::variant<std::string, std::vector<char*>>>(std::string("chose a device:"))
-    };
-    API::getInstance().pullRequest(showDevs);
-    API::getInstance().pullRequest(chosingRequest);
-    while (!pickedDevice)
-    {
-        if ()
-        {
-            continue;
-        }
-        const auto& [name, value] = updateResults[updateResults.size() - 1];
-        {
-            if (value.type() == typeid(char) && name == CAPTURE)
-            {
-                if (std::isdigit(c))
-                {
-                    int index = c - '0';
-                    if (index >= 0 && index < devs.size())
-                    {
-                        pickedDevice = devs[index - 1];
-                    }
-                }
-            }
-        }
-    }
-
-    if (!pickedDevice)
-    {
-        pickedDevice = devs[0]; 
-        log("No user input received, using default device: " + std::string(pickedDevice));
-    }
-
-    handle = pcap_open_live(pickedDevice, 65536, 1, 1000, errbuf);
-    if (!handle)
-    {
-        log("Error opening device " + device + ": " + errbuf);
-        pcap_freealldevs(alldevs);
-        throw std::runtime_error("Failed to open Npcap handle");
-    }
-
-
-    pcap_freealldevs(alldevs);
-    log("Capture initialized on device: " + device);
+    captureThread = std::thread(&Capture::captureStream, this);
 }
 
-Capture::Capture::~Capture() 
+Capture::~Capture()
 {
-    if (running) 
+    if (captureThread.joinable())
     {
-        stopCapture();
+        captureThread.join();
     }
-    if (handle) 
+}
+
+void Capture::captureStream()
+{
+    try
     {
+        if (pcap_findalldevs(&alldevs, errbuf) == -1) 
+        {
+            throw std::runtime_error("[Capture]error in pcap findalldevs");
+        }
+
+        if (alldevs == nullptr) 
+        {
+            throw std::runtime_error("No interfaces found.");
+        }
+
+        std::vector<std::string> devices;//this vector is for the object to save the devices
+        std::string devsBuffer;// this string is for showing to user all devices
+        int counter = 0;
+        for (pcap_if_t* d = alldevs; d != nullptr; d = d->next)
+        {
+            ++counter;
+            devices.push_back(d->name);
+            devsBuffer += std::to_string(counter) + ')' + std::string(d->name) + ' ' + std::string((d->description) ? d->description : "description isn't avalable") + '\n';
+        }
+
+        devsBuffer += "choose a device:\n";
+
+        API::getInstance().pushDisplay(devsBuffer);
+
+        auto userDeviceKey = API::getInstance().popInput();
+
+        auto device = devices[userDeviceKey.value_or('1') - '1'];
+
+        pcap_t* handle = pcap_open_live(
+            device.c_str(),   // device name
+            65536,            // buffer size 
+            1,                // promiscuous mode
+            1000,             // timeout
+            errbuf
+        );
+
+        if (handle == nullptr) 
+        {
+            pcap_freealldevs(alldevs);
+            throw std::runtime_error("Error opening device");
+        }
+
+        if (pcap_loop(handle, 0, packetHandler, nullptr) == -1) 
+        {
+            std::cout << "Error during pcap_loop: " << pcap_geterr(handle);
+            pcap_close(handle);
+            pcap_freealldevs(alldevs);
+        }
+
         pcap_close(handle);
+        pcap_freealldevs(alldevs);
     }
-    log("Capture destructor called");
-}
-
-bool Capture::Capture::startCapture() 
-{
-    if (running) 
+    catch(const std::exception& e)
     {
-        log("Capture already running");
-        return false;
+        std::cerr << e.what() << ' ' << __FILE__ << '\n';
     }
-
-    running = true;
-    captureThread = std::thread(&Capture::Capture::captureLoop, this);
-    log("Capture started on thread");
-    return true;
-}
-
-void Capture::Capture::stopCapture() 
-{
-    if (!running) 
-    {
-        log("Capture not running");
-        return;
-    }
-
-    running = false;
-    pcap_breakloop(handle);
-    if (captureThread.joinable()) 
-    {
-        captureThread.join(); 
-    }
-    log("Capture stopped");
-}
-
-void Capture::Capture::captureLoop() 
-{
-    log("Capture loop started");
-    if (pcap_loop(handle, 0, packetHandler, nullptr) == -1) 
-    {
-        log("Error in pcap_loop: " + std::string(pcap_geterr(handle)));
-    }
-    log("Capture loop ended");
-}
-
-
-void Capture::Capture::log(const std::string& msg) const 
-{
-    std::lock_guard<std::mutex> lock(logMutex);
-    std::cout << "[Capture] " << msg << std::endl;
 }

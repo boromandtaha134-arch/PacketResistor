@@ -131,7 +131,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="APIv2.cpp" />
+    <ClCompile Include="APIv3.cpp" />
     <ClCompile Include="capture.cpp" />
     <ClCompile Include="capture.h">
       <LanguageStandard Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">stdcpp20</LanguageStandard>
@@ -141,13 +141,11 @@
       <AdditionalIncludeDirectories Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">C:\Users\Takha\Downloads\npcap-sdk-1.15\Include;</AdditionalIncludeDirectories>
       <AdditionalIncludeDirectories Condition="'$(Configuration)|$(Platform)'=='Release|x64'">C:\Users\Takha\Downloads\npcap-sdk-1.15\Include;</AdditionalIncludeDirectories>
     </ClCompile>
-    <ClCompile Include="input.cpp" />
-    <ClCompile Include="terminalDisplay.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="APIv2.h" />
+    <ClInclude Include="APIv3.h" />
     <ClInclude Include="input.h" />
-    <ClInclude Include="terminalDisplay.h" />
+    <ClInclude Include="parser.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
