@@ -3,7 +3,8 @@
 void packetHandler(u_char* user, const struct pcap_pkthdr* header, const u_char* pktData)
 {
     std::vector<u_char> packet(pktData, pktData + header->len);
-    API::getInstance().pushPacket(packet);
+    API::getInstance().pushPacket({ packet, CORE });
+    API::getInstance().pushPacket({ packet, PARSER });
 }
 
 Capture::Capture()
@@ -23,6 +24,10 @@ void Capture::captureStream()
 {
     try
     {
+        pcap_if_t* alldevs;
+        std::string device;
+        char errbuf[PCAP_ERRBUF_SIZE];
+
         if (pcap_findalldevs(&alldevs, errbuf) == -1) 
         {
             throw std::runtime_error("[Capture]error in pcap findalldevs");
@@ -45,11 +50,16 @@ void Capture::captureStream()
 
         devsBuffer += "choose a device:\n";
 
-        API::getInstance().pushDisplay(devsBuffer);
+        DisplayRequest showDevicesList = {
+            devsBuffer,
+            CAPTURE
+        };
 
-        auto userDeviceKey = API::getInstance().popInput();
+        API::getInstance().pushDisplay(showDevicesList);
 
-        auto device = devices[userDeviceKey.value_or('1') - '1'];
+        auto userDeviceKey = API::getInstance().popInput(CAPTURE);
+
+        device = devices[userDeviceKey.value_or('1') - '1'];
 
         pcap_t* handle = pcap_open_live(
             device.c_str(),   // device name

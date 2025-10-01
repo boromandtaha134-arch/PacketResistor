@@ -15,10 +15,13 @@ void inputThreadFunc()
         char key;
         if (std::cin >> key) 
         {
-            API::getInstance().pushInput(key);
-            if (key == 'q' || key == 'Q') 
+            if (key == 'q' || key == 'Q')
             {
-                inputRunning = false;
+                API::getInstance().pushInput(CORE, key);
+            }
+            else
+            {
+                API::getInstance().pushInput(CAPTURE, key);
             }
         }
     }

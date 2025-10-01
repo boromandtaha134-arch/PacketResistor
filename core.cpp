@@ -11,29 +11,42 @@ int main()
     {
         Input input;
         Capture capture;
-        auto request = API::getInstance().popDisplay();
+        Parser parser;
+        auto request = API::getInstance().popDisplay(CAPTURE);
 
         if (request.has_value())
-        {
+        { 
             auto data = request.value();
             std::cout << data;
-            // API tip : the API needs a struct to store the client and data both because core should know where does the request sendto know how to behave with that
         }
-
         
-        while (running)
+        bool running = true;
+        while (running) 
         {
-            auto pktOpt = API::getInstance().popPacket();
-            if (pktOpt) 
+            auto pktOpt = API::getInstance().popPacket(CORE);
+            if (pktOpt.has_value()) 
             {
                 auto& pkt = pktOpt.value();
-                std::cout << "Packet received\n";
+                std::cout << "[Core] Packet received, size: " << pkt.size() << "\n";
+
             }
-            else
+
+            auto parsedPkt = API::getInstance().popParsedPacket(CORE);
+            if (parsedPkt.has_value())
             {
-                std::cout << "Empty packet!\n";
+                auto pktParsedData = parsedPkt.value();
+                for (int i = 0; i < pktParsedData.payload.size(); ++i)
+                {
+                    /*here all the analized an be shown*/
+                    std::cout << "payload is: " << pktParsedData.payload[i] << '\n';
+                }
             }
-            if (!inputRunning) running = false;
+
+            auto inpOpt = API::getInstance().popInput(CORE);
+            if (inpOpt.has_value() && (inpOpt.value() == 'q' || inpOpt.value() == 'Q')) 
+            {
+                running = false;
+            }
         }
     }
     catch (const std::exception& e) 

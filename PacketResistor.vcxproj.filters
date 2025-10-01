@@ -36,6 +36,9 @@
     <ClCompile Include="APIv3.cpp">
       <Filter>API</Filter>
     </ClCompile>
+    <ClCompile Include="parser.cpp">
+      <Filter>parser</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="input.h">
@@ -45,6 +48,9 @@
       <Filter>API</Filter>
     </ClInclude>
     <ClInclude Include="parser.h">
+      <Filter>parser</Filter>
+    </ClInclude>
+    <ClInclude Include="packetHeaders.h">
       <Filter>parser</Filter>
     </ClInclude>
   </ItemGroup>
