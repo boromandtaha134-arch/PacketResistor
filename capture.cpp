@@ -2,9 +2,9 @@
 
 void packetHandler(u_char* user, const struct pcap_pkthdr* header, const u_char* pktData)
 {
-    std::vector<u_char> packet(pktData, pktData + header->len);
-    API::getInstance().pushPacket({ packet, CORE });
-    API::getInstance().pushPacket({ packet, PARSER });
+    std::vector<u_char> packet = std::vector<u_char>(pktData, pktData + header->len);
+    API::getInstance().pushMessage({ MSG_PACKET, CORE, packet });
+    API::getInstance().pushMessage({ MSG_PACKET, PARSER,  packet});
 }
 
 Capture::Capture()
@@ -25,15 +25,14 @@ void Capture::captureStream()
     try
     {
         pcap_if_t* alldevs;
-        std::string device;
         char errbuf[PCAP_ERRBUF_SIZE];
 
-        if (pcap_findalldevs(&alldevs, errbuf) == -1) 
+        if (pcap_findalldevs(&alldevs, errbuf) == -1)
         {
             throw std::runtime_error("[Capture]error in pcap findalldevs");
         }
 
-        if (alldevs == nullptr) 
+        if (alldevs == nullptr)
         {
             throw std::runtime_error("No interfaces found.");
         }
@@ -50,16 +49,32 @@ void Capture::captureStream()
 
         devsBuffer += "choose a device:\n";
 
-        DisplayRequest showDevicesList = {
-            devsBuffer,
-            CAPTURE
-        };
+        API::getInstance().pushMessage({ MSG_DISPLAY, CORE, devsBuffer });
 
-        API::getInstance().pushDisplay(showDevicesList);
+        auto userDeviceKey = API::getInstance().popMessage(CAPTURE, MSG_INPUT);
+        int deviceIndex = 0;
 
-        auto userDeviceKey = API::getInstance().popInput(CAPTURE);
+        if (userDeviceKey && std::holds_alternative<char>(*userDeviceKey))
+        {
+            auto key = std::get<char>(*userDeviceKey);
+            if (std::isdigit(key) && key >= '1' && key <= '9')
+            {
+                deviceIndex = key - '1';
+            }
+        }
 
-        device = devices[userDeviceKey.value_or('1') - '1'];
+        std::string device;
+        if (deviceIndex >= 0 && deviceIndex < devices.size()) 
+        {
+            device = devices[deviceIndex];
+            std::cout << "[Capture] Selected device: " << device << "\n";
+        }
+        else 
+        {
+            std::cerr << "[Capture] Invalid device index: " << deviceIndex << "\n"; 
+            Message msg{ MSG_DISPLAY, CORE, devsBuffer };
+            API::getInstance().pushMessage(msg);
+        }
 
         pcap_t* handle = pcap_open_live(
             device.c_str(),   // device name
@@ -81,7 +96,6 @@ void Capture::captureStream()
             pcap_close(handle);
             pcap_freealldevs(alldevs);
         }
-
         pcap_close(handle);
         pcap_freealldevs(alldevs);
     }

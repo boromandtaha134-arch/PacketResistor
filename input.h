@@ -1,27 +1,26 @@
 #pragma once
 
-#include "APIv3.h"
+#include "APIv4.h"
 #include <thread>
 #include <atomic>
-#include <string_view>
 #include <iostream>
 
-std::atomic<bool> inputRunning{ true };
+std::atomic<bool> running{ true };
 
 void inputThreadFunc() 
 {
-    while (inputRunning) 
+    while (running) 
     {
         char key;
         if (std::cin >> key) 
         {
             if (key == 'q' || key == 'Q')
             {
-                API::getInstance().pushInput(CORE, key);
+                running.store(false);
             }
             else
             {
-                API::getInstance().pushInput(CAPTURE, key);
+                API::getInstance().pushMessage({ MSG_INPUT, CAPTURE, key });
             }
         }
     }
@@ -38,7 +37,7 @@ public:
     }
     ~Input() 
     {
-        inputRunning = false;
+        running = false;
         if (inputThread.joinable()) inputThread.join();
     }
 };

@@ -50,7 +50,6 @@ struct UDPHeader {
 // Comprehensive ParsedPacket struct
 struct ParsedPacket
 {
-    int client;
     EthernetHeader eth;
     IPv4Header ip;
     union {

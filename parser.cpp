@@ -6,29 +6,35 @@
 #include <ws2tcpip.h>
 
 // Helper functions for byte order conversion
-uint16_t to_uint16(const u_char* bytes) {
+uint16_t to_uint16(const u_char* bytes) 
+{
     return ntohs(*reinterpret_cast<const uint16_t*>(bytes));
 }
 
-uint32_t to_uint32(const u_char* bytes) {
+uint32_t to_uint32(const u_char* bytes) 
+{
     return ntohl(*reinterpret_cast<const uint32_t*>(bytes));
 }
 
-void Parser::parseStream() {
-    while (true) {  // Use a flag for stopping if needed
-        auto packetOpt = API::getInstance().popPacket(PARSER);
-        if (packetOpt.has_value()) {
-            const auto& rawPacket = packetOpt.value();
-            ParsedPacket parsed = parsePacket(rawPacket);
-            if (parsed.error.empty()) 
+void Parser::parseStream() 
+{
+    while (true) 
+    {  // Use a flag for stopping if needed
+        auto packetOpt = API::getInstance().popMessage(PARSER, MSG_PACKET);
+        if (packetOpt.has_value()) 
+        {
+            if (packetOpt && std::holds_alternative<std::vector<u_char>>(*packetOpt))
             {
-                parsed.client = CORE;
-                API::getInstance().pushParsedPacket(parsed);
-                std::cout << "[Parser] Successfully parsed packet, size: " << rawPacket.size() << "\n";
-            }
-            else 
-            {
-                std::cerr << "[Parser] Error parsing packet: " << parsed.error << "\n";
+                ParsedPacket parsed = parsePacket(std::get<std::vector<u_char>>(*packetOpt));
+                if (parsed.error.empty())
+                {
+                    API::getInstance().pushMessage({ MSG_PARSED_PACKET, CORE, parsed });
+                    std::cout << "[Parser] Successfully parsed packet\n";
+                }
+                else
+                {
+                    std::cerr << "[Parser] Error parsing packet: " << parsed.error << "\n";
+                }
             }
         }
     }

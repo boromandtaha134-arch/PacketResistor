@@ -33,25 +33,28 @@
     <ClCompile Include="capture.cpp">
       <Filter>capture</Filter>
     </ClCompile>
-    <ClCompile Include="APIv3.cpp">
-      <Filter>API</Filter>
-    </ClCompile>
     <ClCompile Include="parser.cpp">
       <Filter>parser</Filter>
+    </ClCompile>
+    <ClCompile Include="APIv4.cpp">
+      <Filter>API</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="input.h">
       <Filter>input</Filter>
     </ClInclude>
-    <ClInclude Include="APIv3.h">
-      <Filter>API</Filter>
-    </ClInclude>
     <ClInclude Include="parser.h">
       <Filter>parser</Filter>
     </ClInclude>
     <ClInclude Include="packetHeaders.h">
       <Filter>parser</Filter>
+    </ClInclude>
+    <ClInclude Include="concurrentqueue.h">
+      <Filter>API</Filter>
+    </ClInclude>
+    <ClInclude Include="APIv4.h">
+      <Filter>API</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

@@ -131,7 +131,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="APIv3.cpp" />
+    <ClCompile Include="APIv4.cpp" />
     <ClCompile Include="capture.cpp" />
     <ClCompile Include="capture.h">
       <LanguageStandard Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">stdcpp20</LanguageStandard>
@@ -144,7 +144,8 @@
     <ClCompile Include="parser.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="APIv3.h" />
+    <ClInclude Include="APIv4.h" />
+    <ClInclude Include="concurrentqueue.h" />
     <ClInclude Include="input.h" />
     <ClInclude Include="packetHeaders.h" />
     <ClInclude Include="parser.h" />
